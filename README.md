@@ -100,13 +100,13 @@ import phenosensing
 from phenosensing import load_sample
 
 # Bundled example: SIF time series over Chile (2001-2020)
-da = load_sample("SIF")          # (time, y, x) with doy/year coords
+da = load_sample("SIF")  # (time, y, x) with doy/year coords
 
 # 1. Reconstruct a smoothed phenological shape per pixel (pick any reconstructor)
 shape = da.pheno.PhenoShape(interpolType="whittaker", rollWindow=5, nGS=52)
 
 # 2. Extract the 18 land-surface-phenology metrics
-lsp = shape.pheno.PhenoLSP()     # xarray.Dataset: sos, pos, eos, ...
+lsp = shape.pheno.PhenoLSP()  # xarray.Dataset: sos, pos, eos, ...
 
 # 3. Goodness of fit / interannual stability, segmented by phenophase
 rmse = shape.pheno.RMSE(da, LSP_stack=lsp, normalized=True, segment=True)
@@ -120,18 +120,18 @@ Analysis layers:
 ```python
 from phenosensing import trend, anomaly, n_seasons, season_phase, uncertainty, qa_to_weight
 
-sos_trend = trend(ts["sos"])              # Theil-Sen slope + Mann-Kendall p
-an        = anomaly(da)                   # anomaly, z, RFD percentile (npphen-style)
-nos       = n_seasons(shape)              # growing seasons per pixel
-unc       = uncertainty(da, n_boot=50)    # bootstrap std of each metric
-phase     = season_phase(da)              # per-pixel peak/anchor DOY + aseasonal flag
+sos_trend = trend(ts["sos"])  # Theil-Sen slope + Mann-Kendall p
+an = anomaly(da)  # anomaly, z, RFD percentile (npphen-style)
+nos = n_seasons(shape)  # growing seasons per pixel
+unc = uncertainty(da, n_boot=50)  # bootstrap std of each metric
+phase = season_phase(da)  # per-pixel peak/anchor DOY + aseasonal flag
 
 # Per-pixel phase anchoring: center each pixel's season before extracting metrics
 # (fixes year-boundary-wrapping seasons; handles summer- and winter-peaking pixels in one scene)
-lsp_auto  = shape.pheno.PhenoLSP(hemisphere="auto")
+lsp_auto = shape.pheno.PhenoLSP(hemisphere="auto")
 
 # QA-weighted reconstruction (decode a quality band -> weights)
-w     = qa_to_weight(qa_band, "MOD13Q1")  # or LANDSAT_C2 / S2_SCL / custom spec
+w = qa_to_weight(qa_band, "MOD13Q1")  # or LANDSAT_C2 / S2_SCL / custom spec
 shape = da.pheno.PhenoShape(weights=w)
 ```
 

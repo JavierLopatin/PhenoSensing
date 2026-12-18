@@ -32,7 +32,6 @@ from phenosensing import _numba
 from phenosensing.reconstruction import get_reconstructor, list_reconstructors
 from phenosensing.utils import _moving_average
 
-
 # --------------------------------------------------------------------------- #
 # cause 1: the moving average used to leave the ends unsmoothed
 # --------------------------------------------------------------------------- #
@@ -53,7 +52,7 @@ def test_moving_average_wraps_the_window_when_asked():
     """`wrap` is still available for a genuine single cycle: the window at index 0 then
     reaches back into the tail. It is no longer the default -- see the module docstring."""
     a = np.zeros(10)
-    a[-1] = 10.0                       # a single spike at the very end
+    a[-1] = 10.0  # a single spike at the very end
     out = _moving_average(a, 3, mode="wrap")
     # a centred width-3 window at index 0 covers indices [-1, 0, 1] -> it must see the spike
     assert out[0] == pytest.approx(10.0 / 3)
@@ -154,13 +153,15 @@ def test_harmonic_falls_back_rather_than_returning_a_rank_deficient_fit():
 def test_n_harmonics_controls_what_the_fit_can_represent():
     """A signal made of harmonics 1 and 3: k<3 cannot represent it, k>=3 fits it exactly."""
     doy, y = _irregular_year(seed=5, noise=0.0, amp=0.25)
-    y = y + 0.08 * np.sin(6 * np.pi * doy / 365.25)      # a three-per-year component
-    err = {k: float(np.mean((get_reconstructor("harmonic")(doy, y, doy, n_harmonics=k) - y) ** 2))
-           for k in (1, 2, 3, 6)}
-    assert err[2] < err[1]                    # harmonic 2 helps a little
-    assert err[3] < 1e-20                     # harmonic 3 completes the span: exact
-    assert err[3] < 1e-3 * err[2]             # and the drop is not marginal
-    assert err[6] < 1e-20                     # more harmonics cannot hurt an exact fit
+    y = y + 0.08 * np.sin(6 * np.pi * doy / 365.25)  # a three-per-year component
+    err = {
+        k: float(np.mean((get_reconstructor("harmonic")(doy, y, doy, n_harmonics=k) - y) ** 2))
+        for k in (1, 2, 3, 6)
+    }
+    assert err[2] < err[1]  # harmonic 2 helps a little
+    assert err[3] < 1e-20  # harmonic 3 completes the span: exact
+    assert err[3] < 1e-3 * err[2]  # and the drop is not marginal
+    assert err[6] < 1e-20  # more harmonics cannot hurt an exact fit
 
 
 # --------------------------------------------------------------------------- #
@@ -176,8 +177,10 @@ def _cube(ny=3, nx=3, n=70, seed=0):
     data = np.broadcast_to(season[:, None, None], (n, ny, nx)).copy()
     data = data + 0.03 * rng.normal(size=data.shape)
     da = xr.DataArray(
-        data, dims=("time", "y", "x"),
-        coords={"time": times, "y": np.arange(ny), "x": np.arange(nx)})
+        data,
+        dims=("time", "y", "x"),
+        coords={"time": times, "y": np.arange(ny), "x": np.arange(nx)},
+    )
     return da.assign_coords(doy=("time", doy), year=("time", times.year.values))
 
 
@@ -206,13 +209,12 @@ def test_tied_doys_do_not_change_the_curve():
     """
     da = _cube(seed=4, n=60)
     doy = da["doy"].values.copy()
-    doy[10] = doy[3]                       # force a tie
+    doy[10] = doy[3]  # force a tie
     doy[25] = doy[7]
     tied = da.assign_coords(doy=("time", doy))
     a = tied.pheno.PhenoShape(interpolType="linear", rollWindow=5, nGS=52).values
-    order = np.argsort(-np.arange(tied.sizes["time"]))     # reverse the input order
-    b = tied.isel(time=order).pheno.PhenoShape(
-        interpolType="linear", rollWindow=5, nGS=52).values
+    order = np.argsort(-np.arange(tied.sizes["time"]))  # reverse the input order
+    b = tied.isel(time=order).pheno.PhenoShape(interpolType="linear", rollWindow=5, nGS=52).values
     np.testing.assert_allclose(a, b, atol=1e-12, equal_nan=True)
 
 
@@ -228,7 +230,7 @@ def test_the_interannual_trend_survives_the_smoothing():
 
     rng = np.random.default_rng(11)
     doy = np.sort(rng.choice(np.arange(1, 366), 90, replace=False)).astype(int)
-    t = np.tile(np.arange(3), 30)[: len(doy)]              # three years
+    t = np.tile(np.arange(3), 30)[: len(doy)]  # three years
     steps = []
     for slope in (-0.10, 0.0, 0.10):
         y = 0.4 + 0.15 * np.sin(2 * np.pi * (doy - 100) / 365.25) + slope * t
@@ -258,7 +260,7 @@ def test_the_ends_are_smoothed_as_much_as_the_middle(monkeypatch):
 
     def edge_vs_middle(arr):
         f = arr.reshape(arr.shape[0], -1).T
-        r = np.abs(np.diff(f, n=2, axis=1))          # local roughness per step
+        r = np.abs(np.diff(f, n=2, axis=1))  # local roughness per step
         return float(np.median(r[:, [0, 1, -2, -1]])) / float(np.median(r[:, 2:-2]))
 
     fixed = da.pheno.PhenoShape(interpolType="linear", rollWindow=5, nGS=52).values
@@ -283,10 +285,10 @@ def test_rollmode_reaches_the_computation(mode):
     """`rollMode` was added to `_moving_average` before it was plumbed through the accessor,
     so `PhenoShape(rollMode=...)` silently did nothing on the numba fast path."""
     da = _cube(seed=1)
-    base = da.pheno.PhenoShape(interpolType="linear", rollWindow=5, nGS=52,
-                               rollMode="shrink").values
-    got = da.pheno.PhenoShape(interpolType="linear", rollWindow=5, nGS=52,
-                              rollMode=mode).values
+    base = da.pheno.PhenoShape(
+        interpolType="linear", rollWindow=5, nGS=52, rollMode="shrink"
+    ).values
+    got = da.pheno.PhenoShape(interpolType="linear", rollWindow=5, nGS=52, rollMode=mode).values
     if mode == "shrink":
         np.testing.assert_allclose(got, base)
     else:

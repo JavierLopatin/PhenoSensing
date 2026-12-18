@@ -198,9 +198,7 @@ class Pheno:
         n_ = len(self.LSP_bands)
 
         if hemisphere not in ("north", "south", "auto"):
-            raise ValueError(
-                f"hemisphere must be 'north', 'south' or 'auto'; got {hemisphere!r}."
-            )
+            raise ValueError(f"hemisphere must be 'north', 'south' or 'auto'; got {hemisphere!r}.")
 
         if stack.chunks is not None:
             stack = stack.chunk({"doy": -1})

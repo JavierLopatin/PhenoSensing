@@ -86,9 +86,7 @@ def test_aseasonal_pixel_flagged_and_left_unrotated():
 
 def test_multi_season_pixel_flagged():
     x = np.linspace(1, 365, 120)
-    bimodal = (
-        0.2 + 0.5 * np.exp(-(((x - 100) / 25) ** 2)) + 0.5 * np.exp(-(((x - 260) / 25) ** 2))
-    )
+    bimodal = 0.2 + 0.5 * np.exp(-(((x - 100) / 25) ** 2)) + 0.5 * np.exp(-(((x - 260) / 25) ** 2))
     auto = _shape(bimodal).pheno.PhenoLSP(hemisphere="auto")
     assert bool(auto.coords["multi_season"].isel(y=0, x=0))
 

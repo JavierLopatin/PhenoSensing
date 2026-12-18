@@ -5,13 +5,13 @@ import phenosensing
 from phenosensing import load_sample
 
 # Bundled example: SIF time series over Chile (2001-2020)
-da = load_sample("SIF")          # (time, y, x) with doy/year coords
+da = load_sample("SIF")  # (time, y, x) with doy/year coords
 
 # 1. Reconstruct a smoothed phenological shape per pixel
 shape = da.pheno.PhenoShape(interpolType="linear", rollWindow=5, nGS=52)
 
 # 2. Extract the 18 land-surface-phenology metrics
-lsp = shape.pheno.PhenoLSP()     # xarray.Dataset: sos, pos, eos, ...
+lsp = shape.pheno.PhenoLSP()  # xarray.Dataset: sos, pos, eos, ...
 
 # 3. Goodness-of-fit / interannual stability (optionally segmented by phenophase)
 rmse = shape.pheno.RMSE(da, LSP_stack=lsp, normalized=True, segment=True)
@@ -28,10 +28,10 @@ The reconstruction (axis 1) and extraction (axis 3) are independent — mix free
 from phenosensing import list_reconstructors, list_extractors
 
 list_reconstructors()  # linear, RBF, savgol, whittaker, dlog_beck, dlog_elmore, agauss, upper_envelope, KDE
-list_extractors()      # seasonal_median, trs, der, curvature
+list_extractors()  # seasonal_median, trs, der, curvature
 
 shape = da.pheno.PhenoShape(interpolType="whittaker", recon_params={"lmbd": 15})
-lsp   = shape.pheno.PhenoLSP(extraction="trs", extract_params={"threshold": 0.5})
+lsp = shape.pheno.PhenoLSP(extraction="trs", extract_params={"threshold": 0.5})
 ```
 
 See **[Methods & references](methods.md)** for what each method does and its paper.
@@ -58,7 +58,7 @@ ts = da.pheno.get_timeseries_metrics(window_length=3, metric=["sos"])
 sos_trend = trend(ts["sos"])
 
 # Per-observation phenological anomalies + RFD percentile (npphen-style)
-an = anomaly(da)   # -> Dataset with `anomaly`, `z`, `rfd`
+an = anomaly(da)  # -> Dataset with `anomaly`, `z`, `rfd`
 
 # Number of growing seasons per pixel (multi-cropping / bimodal vegetation)
 nos = n_seasons(da.pheno.PhenoShape())
@@ -75,7 +75,7 @@ reconstruction, so noisy/cloudy samples count less:
 ```python
 from phenosensing import qa_to_weight, list_qa_specs
 
-list_qa_specs()                       # MOD13Q1, LANDSAT_C2, S2_SCL
+list_qa_specs()  # MOD13Q1, LANDSAT_C2, S2_SCL
 w = qa_to_weight(qa_band, "MOD13Q1")  # or a custom dict / callable
 shape = da.pheno.PhenoShape(weights=w)
 ```

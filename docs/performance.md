@@ -20,8 +20,8 @@ in spatial tiles instead of loading it all into memory:
 
 ```python
 shape = da.pheno.PhenoShape(interpolType="linear", chunks={"x": 512, "y": 512})
-lsp = shape.pheno.PhenoLSP()   # still lazy (Dask-backed)
-lsp = lsp.compute()            # realises the result, tile by tile
+lsp = shape.pheno.PhenoLSP()  # still lazy (Dask-backed)
+lsp = lsp.compute()  # realises the result, tile by tile
 ```
 
 The time axis is always kept whole (each pixel needs its full series); only the

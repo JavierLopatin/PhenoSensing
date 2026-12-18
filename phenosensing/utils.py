@@ -101,8 +101,17 @@ def _getPheno(y, x, nGS, interpolType, recon_params=None, weights=None):
         return np.full(nGS, np.nan)
 
 
-def _getPheno0(y, doy, interpolType, nan_replace, rollWindow, nGS, recon_params=None,
-               weights=None, rollMode="shrink"):
+def _getPheno0(
+    y,
+    doy,
+    interpolType,
+    nan_replace,
+    rollWindow,
+    nGS,
+    recon_params=None,
+    weights=None,
+    rollMode="shrink",
+):
     # replace nan_replace values by NaN
     if nan_replace is not None:
         y = np.where(y == nan_replace, np.nan, y)
@@ -136,13 +145,29 @@ def _getPheno0(y, doy, interpolType, nan_replace, rollWindow, nGS, recon_params=
     return phen
 
 
-def _getPheno0_weighted(y, weights, doy, interpolType, nan_replace, rollWindow, nGS,
-                        recon_params=None, rollMode="shrink"):
+def _getPheno0_weighted(
+    y,
+    weights,
+    doy,
+    interpolType,
+    nan_replace,
+    rollWindow,
+    nGS,
+    recon_params=None,
+    rollMode="shrink",
+):
     """``_getPheno0`` with the weights as a second positional array, for the
     two-input ``xr.apply_ufunc`` path used when ``PhenoShape(weights=...)``."""
     return _getPheno0(
-        y, doy, interpolType, nan_replace, rollWindow, nGS,
-        recon_params=recon_params, weights=weights, rollMode=rollMode,
+        y,
+        doy,
+        interpolType,
+        nan_replace,
+        rollWindow,
+        nGS,
+        recon_params=recon_params,
+        weights=weights,
+        rollMode=rollMode,
     )
 
 
