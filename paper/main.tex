@@ -1,0 +1,153 @@
+% PhenoSensing manuscript, drafted towards a Methods in Ecology and Evolution
+% "Application" article. Check the current author guidelines for the word limit
+% and the abstract format before submission.
+%
+% Build:  latexmk -pdf main.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Pending content. Every \falta{} must be gone before submission.
+\newcommand{\falta}[1]{\textcolor{red}{[PENDING: #1]}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\doublespacing
+\linenumbers
+
+\title{PhenoSensing: a Python library for land-surface phenology from satellite
+image time series}
+\author{Javier Lopatin\textsuperscript{1}\\[1ex]
+\small \textsuperscript{1}\falta{affiliation and correspondence address}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Abstract}
+\begin{enumerate}
+  \item \falta{Problem: what existing phenology tools do not cover.}
+  \item \falta{What PhenoSensing is: xarray cubes, reconstruction, extraction and
+  temporal mode chosen independently.}
+  \item \falta{What is new, with the measured result for each function.}
+  \item \falta{Availability, licence, documentation.}
+\end{enumerate}
+
+\noindent\textbf{Keywords:} \falta{6 to 8 keywords}
+
+\section{Introduction}
+\falta{Land-surface phenology and why its extraction depends on software choices.
+Existing tools and their language and data model (Table~\ref{tab:features}).
+Gaps addressed here: seasons that cross 1 January in scenes with several seasonal
+regimes; interannual variability summarised by phenophase; metrics from multi-year
+composites.}
+
+\section{Library description}
+
+\subsection{Design}
+\falta{Three choices made independently: reconstruction (\code{PhenoShape}),
+extraction (\code{PhenoLSP}) and temporal mode (\code{get\_timeseries\_metrics}).
+Workflow figure.}
+
+\subsection{Reconstruction and extraction methods}
+\falta{Ten reconstruction methods and four extraction methods, each with its primary
+reference. Eighteen metrics.}
+
+\subsection{Seasonal-phase anchoring}
+\falta{First annual harmonic per pixel, anchor at the dormancy day, rotation before
+extraction, mapping of dates back to calendar days. Aseasonal flag.}
+
+\subsection{Interannual variability by phenophase}
+\falta{Segmented RMSE \citep{lopatin2023}. Moving multi-year window.}
+
+\subsection{Quality weights, trends, anomalies and uncertainty}
+\falta{\code{qa\_to\_weight}, \code{trend}, \code{anomaly}, \code{uncertainty}.}
+
+\subsection{Scaling}
+\falta{Dask chunking. Re-measure the compiled path: since the reproducibility fix it
+is skipped whenever observations share a day of year.}
+
+\section{Comparison with existing software}
+Table~\ref{tab:features} lists the functions of PhenoSensing and of eight other tools.
+\falta{Text: functions found only here (moving multi-year window, fit error by
+phenophase, bootstrap uncertainty of the metrics); functions other tools cover better
+(phenofit: weight functions, quality decoders and several seasons per year; FORCE:
+number of metrics). Per-pixel handling of the year boundary also exists in FORCE
+(polar transform) and TIMESAT 4 (per season); state the difference in method.}
+
+\input{tables/feature_comparison}
+
+\section{Technical validation}
+
+\subsection{Recovery of known dates in simulated series}
+\falta{Simulated curves with known SOS, POS and EOS, with noise, gaps and cloud-like
+negative outliers. Bias and error for each reconstruction and extraction pair.}
+
+\subsection{Agreement with other implementations}
+\falta{Same series through PhenoSensing and phenofit (and TIMESAT if licensing
+allows). Report agreement of dates, without ranking.}
+
+\subsection{Reproducibility}
+\falta{Invariance to the order of the observations and to tied days of year.}
+
+\subsection{Seasons that cross the year boundary}
+% Draft from paper/analysis/01_phase_anchoring_plots.py; numbers in
+% paper/results/phase_anchoring_summary.csv. Preliminary: centre pixel only, kNDVI,
+% threshold extraction, linear reconstruction.
+We ran the three settings of \code{hemisphere} on the Landsat series of 1,082
+vegetation plots between 30 and 55\textdegree{}S in Chile \falta{cite Parcelas-CL},
+using kNDVI of the centre pixel, linear reconstruction and threshold extraction. The
+first annual harmonic classed 240 plots as aseasonal. Of the 842 seasonal plots, the
+harmonic peaked in spring in 556, in winter in 140 and in summer in 146. We counted a
+season longer than 300 days as a failure, because it means the start and the end of
+the season were placed at the edges of the day-of-year window.
+
+With no rotation (\code{"north"}), 17.0\% of the seasonal plots failed, including 97\%
+of the 103 plots that peak between January and March. The fixed half-year shift
+(\code{"south"}) failed in 43.7\%, including 86\% of the winter-peaking plots and 42\%
+of the spring-peaking plots. Per-pixel anchoring (\code{"auto"}) failed in 2.6\%
+(Figure~\ref{fig:anchoring}). \falta{Examine the 22 plots that still fail under
+\code{"auto"}; repeat with the 5 by 5 pixel window and with a second index.}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/phase_anchoring_plots.pdf}
+  \caption{Plots with a season longer than 300 days under each setting of
+  \code{hemisphere}, by the season in which the first annual harmonic peaks. Landsat
+  kNDVI, centre pixel, 842 seasonal plots of Parcelas-CL. Preliminary.}
+  \label{fig:anchoring}
+\end{figure}
+
+\section{Example applications}
+\falta{Candidates, to be decided: interannual variability by phenophase against plant
+composition in the plots; anomalies against mapped disturbance; a raster case that
+needs out-of-core processing.}
+
+\section{Limitations}
+\falta{One season per year for the metrics. Weights reach the Whittaker smoother only.
+Plot-scale validation is not a validation against ground phenology.}
+
+\section{Conclusions}
+\falta{}
+
+\section*{Data and code availability}
+\falta{Repository, release, archive DOI, licence (MIT). Source of each dataset.}
+
+\section*{Acknowledgements}
+\falta{}
+
+\bibliographystyle{besjournals}
+\bibliography{refs}
+
+\end{document}

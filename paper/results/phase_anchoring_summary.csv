@@ -1,0 +1,6 @@
+regime,n,north,south,auto
+summer (Jan-Mar),103,0.971,0.068,0.097
+winter,140,0.000,0.857,0.000
+spring,556,0.029,0.424,0.018
+summer (Dec),43,0.628,0.116,0.047
+all seasonal plots,842,0.170,0.437,0.026

@@ -1,0 +1,49 @@
+% Feature comparison of land-surface-phenology software.
+% Every cell outside the PhenoSensing column was read from the tool's source code,
+% manual or documentation on 2026-12-17; the sources are listed in paper/PLAN.md.
+% "n.d." = not determined from the sources read. Re-check before submission.
+\begin{landscape}\thispagestyle{empty}
+\begin{table}[p]\vspace*{-1.5cm}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\caption{Functions of PhenoSensing and of eight tools that extract land-surface
+phenology from satellite time series. Versions are those current on 17 December 2026.
+TIMESAT refers to version 4, FORCE to its time-series-analysis module, and
+\texttt{xr\_phenology} to the function shipped in the Digital Earth Africa and
+Digital Earth Australia toolboxes. n.d., not determined from the sources read.}
+\label{tab:features}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} *{9}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+ & PhenoSensing & phenofit & npphen & greenbrown & TIMESAT & FORCE & DATimeS & Phenolopy & \texttt{xr\_phenology} \\
+\midrule
+Language & Python & R, C++ & R & R & Fortran core, Python bindings & C, command line & MATLAB, graphical interface & Python & Python \\
+Licence & MIT & GPL-2 & GPL-3 & GPL-2 & proprietary core, MIT command line & GPL-3 & closed, free for non-commercial use & Apache-2.0 & Apache-2.0 \\
+Distribution & GitHub & CRAN & CRAN & R-Forge & PyPI, binary & GitHub, Docker & download after registration & GitHub & PyPI \\
+Latest version & 0.1.0, unreleased & 0.3.11, 2026 & 2.0.1, 2025 & 2.5.0, 2020 & 4.4.1, 2026 & 3.11, 2026 & 1.13, 2022 & last commit 2021 & function unchanged since 2023 \\
+\midrule
+Input & xarray cube & pixel vectors & vectors, terra rasters & \texttt{ts}, raster bricks & arrays, GeoTIFF lists & tiled data cube & text series, image stacks & xarray & xarray \\
+Scaling & Dask, out of core & none & multi-core, on disk & tiles & threads, memory blocks & threads, streamed tiles & n.d. & Dask for smoothing only & Dask \\
+\midrule
+Reconstruction methods & 10 & 3 smoothers, 7 curve fits & 1 (kernel density) & 5 & 2 documented & 4 & more than 25 & 2 & none \\
+Extraction methods & threshold (2), derivative, curvature & threshold, derivative, Gu, curvature & none & threshold (2), derivative & threshold (3) & polar cumulative threshold & threshold (3) & slope (2), threshold (3), trend line & slope \\
+Metrics returned & 18 & dates only & expected curve only & 12 & 13 & 39 & 7 & 18 & 11 \\
+\midrule
+Observation weights & yes & yes & no & no & yes & no, binary screening & no, binary mask & no & no \\
+Quality-band decoders & 3 and custom rules & 8 & no & no & user table & own quality band & no & no & no \\
+Upper-envelope fitting & yes & yes, 5 weight functions & no & no & yes & no & no & no & no \\
+\midrule
+Several seasons per year & count only & yes & no & no & up to 2 & no & yes & count only & no \\
+Metrics per year & yes & yes & no & yes & yes & yes & yes & no & by user loop \\
+Moving multi-year window & yes & no & no & no & no & no & no & no & no \\
+Seasons crossing 1 January & per pixel, or global flag & global flag & global flag & correction after extraction & per season & per pixel & n.d. & no & no \\
+\midrule
+Fit error & RMSE, by phenophase & RMSE, NSE, $R^2$ per season & no & no & no & no & n.d. & no & no \\
+Trends & Theil--Sen, Mann--Kendall & no & no & several, with breakpoints & no & linear, one change point & no & no & no \\
+Anomalies & yes & no & yes & yes & no & no & no & no & no \\
+Uncertainty of metrics & bootstrap & no & no & no & no & no & no & no & no \\
+Automated tests & yes & yes & no & no & closed core & utilities only & n.d. & no & no \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{landscape}
