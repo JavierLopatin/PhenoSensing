@@ -64,6 +64,7 @@ class Pheno:
             that support them (notably ``"whittaker"``); ``None`` keeps the
             unweighted behaviour unchanged.
         :returns: an xarray.DataArray with a ``doy`` dimension of length ``nGS``.
+            Pixels with no valid observation return an all-NaN curve.
         """
         stack = self._obj
         doy = stack.doy.values
