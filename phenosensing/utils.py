@@ -84,8 +84,12 @@ def _getPheno(y, x, nGS, interpolType, recon_params=None, weights=None):
         passed to reconstructors that support them (e.g. ``whittaker``).
     """
     inds = np.isnan(y)  # check if array has NaN values
-    if np.sum(inds) == len(y):  # check if all values are NaN
-        return y[0:nGS]
+    # A pixel with no valid observation (e.g. fully cloud-masked) has nothing to
+    # reconstruct. Return an all-NaN curve of the expected length nGS: returning the
+    # input itself would be the wrong length whenever the pixel has fewer than nGS
+    # observations, and xarray.apply_ufunc would then fail for the whole raster.
+    if inds.all():
+        return np.full(nGS, np.nan)
     try:
         xnew = np.linspace(np.min(x), np.max(x), nGS, dtype=np.int32)
         if inds.any():  # if inds have at least one True
